@@ -645,7 +645,9 @@ function eatPill(k){
   const msgs=[];
   const gain=pillExpGain(k);                 // 低阶丹与突破丹均可作修为丹服食
   if(gain>0){ P.exp+=gain; msgs.push("你吞下 <b>"+k+"</b>，药力化入经脉，修为 <b class='mp'>+"+Engine.formatNumber(gain)+"</b>。"); }
-  if(k==="培元丹"){ P.life=Math.min(P.lifeMax,P.life+20); P.injured=0; P.flags._didEat=1; msgs.push("培元丹入腹，伤痕弥合，寿元 <b class='hp'>+20</b>，神清气爽。"); }   // ★ 道途四课·服药课触发标记
+  // ★ 2026-11-22 下午：培元丹满寿元时旧文案仍写“寿元 +20”，实际 +0（与续命丹/九转回魂丹的“药力空转”分支不一致）——
+  //   按实际增加量写文案；疗伤与服药课标记不受影响（仍清伤、仍置 _didEat）。
+  if(k==="培元丹"){ const _lb=P.life; P.life=Math.min(P.lifeMax,P.life+20); P.injured=0; P.flags._didEat=1; const _la=P.life-_lb; msgs.push(_la>0 ? "培元丹入腹，伤痕弥合，寿元 <b class='hp'>+"+_la+"</b>，神清气爽。" : "培元丹入腹，伤痕弥合，然寿元已臻上限，药力空转，殊为可惜。"); }   // ★ 道途四课·服药课触发标记
   // ★ 凝神丹（2026-10-28 晚间）：此前服下零变化——丹方写着“下次突破成功率+5%”，
   //   eatPill 里却没有任何分支，丹白白烧掉。现置 _ningshen 标记，breakRateFor 计入 +5%，
   //   doBreak 掷骰时消耗（成败皆耗；未及掷骰的早退不耗）。不叠加：再服只刷新标记。
@@ -954,7 +956,7 @@ function exploreMenu(){
 }
 /* ============================ 外出历练（EXPLORE_EVENTS 驱动） ============================
  * 流程：关弹窗 → 先推进 1-4 载岁月 → 从地点事件池随机抽 1-3 条（同次不重复）
- *       → 先结算「奇遇 / 无事」，抉择与战斗各自记下 → 既有机缘钩子（丹方 5% / 残卷 3%）
+ *       → 先结算「奇遇 / 无事」，抉择与战斗各自记下 → 既有机缘钩子（丹方 20% / 残卷 5%）
  *       → 若非战斗事件已清完且触发过战斗，则统一开战 → render() 刷新。
  * 事件数据全部来自 data.js 的 EXPLORE_EVENTS，本文件只做「通用解释」，不写死任何具体事件。 */
 const EXPLORE_SPOTS = ["妖兽山脉","上古秘境","散修坊市","无名洞府"];   // 下标即 doExplore(i) 的 i
@@ -1014,25 +1016,25 @@ function doExplore(i){
   }
   log("你离了山门，前往 <b>"+place+"</b> 历练。山中无日月，一晃便是 "+yrs+" 载。","event");
   /* ★ 因果回响（一期）：roll 中则回响接管本次历练（普通事件不再抽取） */
-  if(tryCausalityEcho()){ render(); save(); return; }
+  if(tryCausalityEcho()){ countFragPityTrip(place); render(); save(); return; }
   /* ★ 故犬之缘（二期）：大乘期回响，接管本次历练 */
-  if(tryDogEcho()){ render(); save(); return; }
+  if(tryDogEcho()){ countFragPityTrip(place); render(); save(); return; }
   /* ★ 青丘重逢（2026-11-05 晚间）：大乘期狐约兑现，接管本次历练 */
-  if(tryFoxReunion()){ render(); save(); return; }
+  if(tryFoxReunion()){ countFragPityTrip(place); render(); save(); return; }
   /* ★ 云梦泽·故人阿萝（2026-11-09 下午）：炼虚+兑现 mijing_hs_03_c0，接管本次历练 */
-  if(tryAluoEcho()){ render(); save(); return; }
+  if(tryAluoEcho()){ countFragPityTrip(place); render(); save(); return; }
   /* ★ 雾夜之诺·散修重逢（2026-11-09 下午）：元婴+跨年兑现 spared_rogue，接管本次历练 */
-  if(tryRogueEcho()){ render(); save(); return; }
+  if(tryRogueEcho()){ countFragPityTrip(place); render(); save(); return; }
   /* ★ 孤坟新绿·梦醒人间（2026-11-09 晚间）：炼虚+兑现 mijing_hs_01_c0_shan，接管本次历练 */
-  if(tryDreamEcho()){ render(); save(); return; }
+  if(tryDreamEcho()){ countFragPityTrip(place); render(); save(); return; }
   /* ★ 社庙分香·四时风调（2026-11-09 晚间）：炼虚+兑现 mijing_hs_02_c0，接管本次历练 */
-  if(tryShrineEcho()){ render(); save(); return; }
+  if(tryShrineEcho()){ countFragPityTrip(place); render(); save(); return; }
   /* ★ 虚空传讯·死生之谊（2026-11-09 晚间）：合体+兑现 mijing_lx_03_c0，接管本次历练 */
-  if(tryVoidRescueEcho()){ render(); save(); return; }
+  if(tryVoidRescueEcho()){ countFragPityTrip(place); render(); save(); return; }
   /* ★ 正道碑铭·荒洞止戈（2026-11-09 晚间）：合体+跨年兑现 wuming_ht_01_c0，接管本次历练 */
-  if(tryOrthodoxEcho()){ render(); save(); return; }
+  if(tryOrthodoxEcho()){ countFragPityTrip(place); render(); save(); return; }
   /* ★ 护山余荫·云澜安澜（2026-11-09 晚间）：合体+跨年兑现 wuming_ht_03_c0_shan，接管本次历练 */
-  if(trySectArrayEcho()){ render(); save(); return; }
+  if(trySectArrayEcho()){ countFragPityTrip(place); render(); save(); return; }
   /* ② 抽取事件：同一次历练内 1-3 条，且不重复 */
   const picked=Engine.pickExploreEvents(place, Engine.rint(1,3), P.realmIdx, P.flags._exploreOnce);
   /* ③ 建立进行态，逐条处理（choice 会在其中暂停，等玩家选择后续跑） */
@@ -1223,10 +1225,25 @@ function grantFragment(name){
   P.fragments[name]=fragmentCount(name)+1;
   log("古修遗蜕的储物袋中滑出一角残破玉简——竟是 <b>"+fragmentLabel(name)+"</b>（"+fragmentCount(name)+" / "+fragmentNeed(name)+"）！","good");
 }
+/** 大乘丹残卷保底是否处于「累计趟数」状态：上古秘境且未掌握、残卷未集齐
+ *  （正常趟 tryDropFragmentFromExplore 与接管趟 countFragPityTrip 共用同一口径） */
+function fragPityDcNeeded(place){
+  return place==="上古秘境" && !knowsRecipe("大乘丹") && fragmentCount("大乘丹")<fragmentNeed("大乘丹");
+}
+/** 保底计数：被回响接管的秘境之行亦计入「未得大乘丹残卷的趟数」（2026-11-20 下午）——
+ *  接管之行不走 exploreFinish、发不出残卷，但玩家实打实去了一趟秘境、一无所获；
+ *  只计数、不发奖（奖在下一趟正常历练的 tryDropFragmentFromExplore 里兑现），
+ *  故事弹窗里不掺残卷日志；洞府之行与死后不计数。 */
+function countFragPityTrip(place){
+  if(!P || P.ended || !P.alive) return;
+  if(!fragPityDcNeeded(place)) return;
+  if(!P.flags || typeof P.flags!=="object") P.flags={};
+  P.flags._fragPityDC=(P.flags._fragPityDC||0)+1;
+}
 function tryDropFragmentFromExplore(place){
   // ★ 2026-11-09 上午：死后不掉落残卷
   if(!P || P.ended || !P.alive) return;
-  const dcNeeded = place==="上古秘境" && !knowsRecipe("大乘丹") && fragmentCount("大乘丹")<fragmentNeed("大乘丹");
+  const dcNeeded = fragPityDcNeeded(place);
   if(dcNeeded){
     if(!P.flags || typeof P.flags!=="object") P.flags={};
     P.flags._fragPityDC=(P.flags._fragPityDC||0)+1;
@@ -1746,6 +1763,8 @@ function tutorialReward(i){
 }
 /** 完成第 i 课 */
 function completeTutorial(i){
+  // ★ 2026-11-25 上午：死后不领道途课业奖励（与 2026-11-09 丹方口径一致）
+  if(!P || P.ended || !P.alive) return;
   const t=TUTORIALS[i];
   tutorialReward(i);
   P.flags.tutorial=i+1;
@@ -2494,6 +2513,8 @@ function caveArrayHtml(){
 function claimBeast(){
   // ★ 2026-11-18 晚间：死后不操作、不落盘（与 2026-11-09 丹方口径一致）
   if(!P || P.ended || !P.alive) return;
+  // ★ 2026-11-27 下午（step116，用户拍板 A）：与 UI 同口径——迎回按钮仅在 _spiritDog 伏笔成立时渲染，未救过犬直调不授灵兽
+  if(!P.flags._spiritDog) return;
   const b=P.cave.beast;
   if(b.id){ toast("灵兽已在洞府中"); return; }
   b.id="spiritDog"; b.level=1; b.name="";
@@ -2692,13 +2713,16 @@ function grantRealmSkills(){
 
 function doBreak(rate,cost,pillName,needPill,depthIdx){
   closeModal();
-  if(!P.alive) return;
+  // ★ 2026-11-27 下午（step116，用户拍板 A 统一补守卫）：与 UI 同口径——P 缺失/已终局/已死亡时直调不执行
+  if(!P || P.ended || !P.alive) return;
   // ★ 道誓应验：合体期叩关大乘，违背道誓者心魔劫先行（斩魔后自动继续叩关）
   if(P.realmIdx===6 && hasOathBroken()){
     startInnerDemon(function(){ doBreak(rate,cost,pillName,needPill,depthIdx); });
     return;
   }
   if(breakDamaged()){ log("道基受损未愈，无法再次叩关。","bad"); return; }
+  // ★ 2026-11-27 下午（step116）：直调补 UI 同口径校验——未至圆满（canBreak）不可叩关，防绕过 breakMenu 直调破境
+  if(!canBreak()){ log("机缘未至，当前境界尚未圆满，不可妄动。","bad"); return; }
   const depth=BREAK_DEPTHS[depthIdx|0] || BREAK_DEPTHS[1];   // 缺省 = 稳步推进
   if(P.stone<cost){ log("灵石不足，无以铺就叩关之路。","bad"); return; }
   P.stone-=cost;
@@ -2755,9 +2779,8 @@ function doBreak(rate,cost,pillName,needPill,depthIdx){
       P.exp-=lose;
       const d=Engine.rint(depth.failLife[0], depth.failLife[1]);
       P.life-=d; P.injured=depth.failInjured;
-      // ★ 闭死关失败：心境枯竭足额 10 年（成功则减半，见成功分支）
+      // ★ 闭死关失败：心境枯竭足额 10 年（成功则减半，见成功分支）——文案先行，置位在静养之后（见下）
       if(depth.mindDrainFail){
-        P.flags._mindDrain=depth.mindDrainFail;
         log("长关虽出，你只觉心湖枯槁、灵台蒙尘——此后 <b class='bad'>十年</b>，修炼事倍功半（心境枯竭）。","bad");
       }
       log(ft.pre+"修为折损"+(zhenBonus?"减半":"")+
@@ -2769,6 +2792,9 @@ function doBreak(rate,cost,pillName,needPill,depthIdx){
       passYears(depth.failInjured);
       if(!P.alive) return;
       if(depth.failDamage>0) P.flags._breakDamage=depth.failDamage;   // ★ 道基受损：静养之后起算
+      // ★ 2026-11-20 上午：心境枯竭足额十年亦静养之后起算，与道基受损同口径——
+      //   此前先置位、静养 4 年先扣，实效仅 6 年，与文案“足额十年”不符；现与 _breakDamage 并列置位。
+      if(depth.mindDrainFail) P.flags._mindDrain=depth.mindDrainFail;
     }
   }
   render();
@@ -2854,6 +2880,8 @@ function rollChanceEvent(){
 
 /* ============================ 主线剧情 ============================ */
 function mainStory(){
+  // ★ 2026-11-27 下午（step116，用户拍板 A）：死后/终局直调不播报、不触发清算（UI 只在存活路径调用）
+  if(!P || P.ended || !P.alive) return;
   const r=P.realmIdx;
   /* ★ 2026-11-05 晚间：狐约是否悬着（fox_bond pending）——r4/r5 播报的狐约侧写共用此口径；
    *   老档无 causality 对象也不崩。 */
@@ -3271,7 +3299,13 @@ const STORY_NODES = {
         eff:function(){ P.heart+=2; P.flags._saveRealm=1; P.exp+=Engine.rint(600,900); P.life=Math.min(P.lifeMax,P.life+120);
           /* ★ 2026-10-29 下午修：救界即种因（同口径，见 c4 注；老档仍走迁移回填）。 */
           plantMark("saved_realm","shan","曾救一界生灵"); },
-        res:"你终究没能转身。<br><br>你散去护身的虚境，将炼虚修为尽数铺开，一寸一寸去顶那面即将崩碎的界壁——像很多年前，你对着满村的哭喊绕道而行时心里空掉的那一块，此刻正被你自己亲手补回来。<br><br>虚空之中不辨日月，你不知自己撑了多久。界壁一次次震颤，你的道基一次次被震出裂痕，神魂都开始发虚。那缕古修士残念看了你许久，忽然化入界壁，替你卸去了大半重压——它等这一句「救」，已经等得太久了。<br><br>最后一批残民被引渡入你的芥子天地。他们不知道你是谁，只跪在虚空中朝你遥遥叩首。你站在坍塌的星屑里，浑身是伤，却长长地舒了一口气。<br><br>那方残界终究散了，残念也散了。临散之时，它只留下一句很轻的话：「<b>守得住你的人，你便守住了道。</b>」<br><br>此后你的芥子天地里，多了一城凡人，多了一点人间烟火。旁人笑你为这点烟火耗去数十年苦功，不值。可只有你自己知道——正是这点烟火，让你往后的岁月里，始终没有走丢。" },
+        /* ★ 2026-11-21 晚间：res 改为函数。“绕道而行时心里空掉的那一块”只在 c8 选“绕道而行”（!_hero）成立；选“拔剑护村”（_hero=1，老 flag）的玩家当年挡在了祠堂之前，没有绕道。
+         *   其余段落逐字不变。 */
+        res:function(){
+          const f=P.flags;
+          if(f._hero) return "你终究没能转身。<br><br>你散去护身的虚境，将炼虚修为尽数铺开，一寸一寸去顶那面即将崩碎的界壁——像很多年前，你拔剑挡在青溪村祠堂之前时心里燃起的那团火，此刻正被你自己亲手护住。<br><br>虚空之中不辨日月，你不知自己撑了多久。界壁一次次震颤，你的道基一次次被震出裂痕，神魂都开始发虚。那缕古修士残念看了你许久，忽然化入界壁，替你卸去了大半重压——它等这一句「救」，已经等得太久了。<br><br>最后一批残民被引渡入你的芥子天地。他们不知道你是谁，只跪在虚空中朝你遥遥叩首。你站在坍塌的星屑里，浑身是伤，却长长地舒了一口气。<br><br>那方残界终究散了，残念也散了。临散之时，它只留下一句很轻的话：「<b>守得住你的人，你便守住了道。</b>」<br><br>此后你的芥子天地里，多了一城凡人，多了一点人间烟火。旁人笑你为这点烟火耗去数十年苦功，不值。可只有你自己知道——正是这点烟火，让你往后的岁月里，始终没有走丢。";
+          return "你终究没能转身。<br><br>你散去护身的虚境，将炼虚修为尽数铺开，一寸一寸去顶那面即将崩碎的界壁——像很多年前，你对着满村的哭喊绕道而行时心里空掉的那一块，此刻正被你自己亲手补回来。<br><br>虚空之中不辨日月，你不知自己撑了多久。界壁一次次震颤，你的道基一次次被震出裂痕，神魂都开始发虚。那缕古修士残念看了你许久，忽然化入界壁，替你卸去了大半重压——它等这一句「救」，已经等得太久了。<br><br>最后一批残民被引渡入你的芥子天地。他们不知道你是谁，只跪在虚空中朝你遥遥叩首。你站在坍塌的星屑里，浑身是伤，却长长地舒了一口气。<br><br>那方残界终究散了，残念也散了。临散之时，它只留下一句很轻的话：「<b>守得住你的人，你便守住了道。</b>」<br><br>此后你的芥子天地里，多了一城凡人，多了一点人间烟火。旁人笑你为这点烟火耗去数十年苦功，不值。可只有你自己知道——正是这点烟火，让你往后的岁月里，始终没有走丢。";
+        } },
       { label:"顺势抽取本源，反哺己身", k:"gain",
         eff:function(){ P.gain+=2; P.flags._devourRealm=1; P.exp+=Engine.rint(2500,3500); P.art=forgeArt("shanggu"); },
         res:"你在界壁前站了很久，久到那缕古修士残念都开始恍惚。然后你缓缓抬起手——朝向这方残界最后跳动的那一点本源。<br><br>抽取的一瞬，你听见了碎裂声。城池、山河、哭声，连同那缕守了万古的残念，一齐沉进无边无际的暗里。残念没有怨你，它只是最后看了你一眼，那眼神平静得让你心慌，仿佛在说：我早有预料。<br><br>磅礴的天地本源滚滚入体，你炼虚的瓶颈应声而破，虚境稳固，识海辽阔如同一整片星河。这一趟虚空之行，你所得的，比预想中多出十倍不止。<br><br>可你站在空无一物的裂隙里，很久没有动。<br><br>回程途中你路过一处又一处人间烟火，看了一眼，又看一眼。你想：一群注定要死的凡人，救与不救，本就无关大道。这话你说得出口，也说服得了旁人，却始终没能说服自己。<br><br>那之后你修行更快了，快到近乎冷漠。只是每逢入定，识海深处总会隐隐浮起一城仰头望天的凡人，和你抬手之时，那一瞬的死寂。" },
@@ -3302,7 +3336,14 @@ const STORY_NODES = {
     opts:[
       { label:"破关而出，护他周全", k:"heart",
         eff:function(){ P.heart+=2; P.flags._saveAhe=1; P.exp+=Engine.rint(300,500); if(P.life>200) P.life-=Engine.rint(80,160); },
-        res:"你几乎没怎么犹豫。一口真元逆行，硬生生把即将合拢的神魂与肉身拆开——剧痛如雷贯顶，你闷哼一声，喷出一口血，境界险些跌落。可你的人，已经冲出了绝域。<br><br>三名仇家不曾料到绝域深处会杀出一个合体修士，一个照面便溃不成军。你护着阿禾与他那徒儿退开时，背上的伤口还在往外淌血，手却稳得没有一丝颤抖。<br><br>阿禾瘫坐在你面前，看着你这副模样，忽然红了眼眶，嘴唇抖了半天，只挤出一句：「兄弟，你这是何苦……」<br><br>你笑了笑，替他把那个吓坏了的孩子扶起来：「当年你说过，这份情记下了。我今日来讨。」<br><br>此后你跌境重修，足足花了百年，才补回那一关的损失。可说来也怪，重修的这百年，你的进境竟比头一回快了数倍——像是有什么东西，在暗处替你兜着底。<br><br>很多年以后，你已经是大乘期的人物，那个当年的孩子也成了能独当一面的修士。他偶尔会来看你，替你扫一扫门前的落叶。你说不必，他只摇头：「家师临终前说，若没有您，便没有他，也没有我。」" },
+        /* ★ 2026-11-21 晚间：res 改为函数。“当年你说过，这份情记下了”只在 c2 借石相助（_aheHelp）成立；告发分支（_aheInform）下阿禾没说过这句，改作矿脉前那一眼；
+         *   老档无新 flag 时走中性表述（“那场岔子之后”两分支皆真）。其余段落逐字不变。 */
+        res:function(){
+          const f=P.flags;
+          if(f._aheHelp) return "你几乎没怎么犹豫。一口真元逆行，硬生生把即将合拢的神魂与肉身拆开——剧痛如雷贯顶，你闷哼一声，喷出一口血，境界险些跌落。可你的人，已经冲出了绝域。<br><br>三名仇家不曾料到绝域深处会杀出一个合体修士，一个照面便溃不成军。你护着阿禾与他那徒儿退开时，背上的伤口还在往外淌血，手却稳得没有一丝颤抖。<br><br>阿禾瘫坐在你面前，看着你这副模样，忽然红了眼眶，嘴唇抖了半天，只挤出一句：「兄弟，你这是何苦……」<br><br>你笑了笑，替他把那个吓坏了的孩子扶起来：「当年你说过，这份情记下了。我今日来讨。」<br><br>此后你跌境重修，足足花了百年，才补回那一关的损失。可说来也怪，重修的这百年，你的进境竟比头一回快了数倍——像是有什么东西，在暗处替你兜着底。<br><br>很多年以后，你已经是大乘期的人物，那个当年的孩子也成了能独当一面的修士。他偶尔会来看你，替你扫一扫门前的落叶。你说不必，他只摇头：「家师临终前说，若没有您，便没有他，也没有我。」";
+          if(f._aheInform) return "你几乎没怎么犹豫。一口真元逆行，硬生生把即将合拢的神魂与肉身拆开——剧痛如雷贯顶，你闷哼一声，喷出一口血，境界险些跌落。可你的人，已经冲出了绝域。<br><br>三名仇家不曾料到绝域深处会杀出一个合体修士，一个照面便溃不成军。你护着阿禾与他那徒儿退开时，背上的伤口还在往外淌血，手却稳得没有一丝颤抖。<br><br>阿禾瘫坐在你面前，看着你这副模样，忽然红了眼眶，嘴唇抖了半天，只挤出一句：「兄弟，你这是何苦……」<br><br>你笑了笑，替他把那个吓坏了的孩子扶起来：「当年矿脉前那一眼，我一直记着。今日，我来了。」<br><br>此后你跌境重修，足足花了百年，才补回那一关的损失。可说来也怪，重修的这百年，你的进境竟比头一回快了数倍——像是有什么东西，在暗处替你兜着底。<br><br>很多年以后，你已经是大乘期的人物，那个当年的孩子也成了能独当一面的修士。他偶尔会来看你，替你扫一扫门前的落叶。你说不必，他只摇头：「家师临终前说，若没有您，便没有他，也没有我。」";
+          return "你几乎没怎么犹豫。一口真元逆行，硬生生把即将合拢的神魂与肉身拆开——剧痛如雷贯顶，你闷哼一声，喷出一口血，境界险些跌落。可你的人，已经冲出了绝域。<br><br>三名仇家不曾料到绝域深处会杀出一个合体修士，一个照面便溃不成军。你护着阿禾与他那徒儿退开时，背上的伤口还在往外淌血，手却稳得没有一丝颤抖。<br><br>阿禾瘫坐在你面前，看着你这副模样，忽然红了眼眶，嘴唇抖了半天，只挤出一句：「兄弟，你这是何苦……」<br><br>你笑了笑，替他把那个吓坏了的孩子扶起来：「当年那场岔子之后，我一直记着你。今日，我来了。」<br><br>此后你跌境重修，足足花了百年，才补回那一关的损失。可说来也怪，重修的这百年，你的进境竟比头一回快了数倍——像是有什么东西，在暗处替你兜着底。<br><br>很多年以后，你已经是大乘期的人物，那个当年的孩子也成了能独当一面的修士。他偶尔会来看你，替你扫一扫门前的落叶。你说不必，他只摇头：「家师临终前说，若没有您，便没有他，也没有我。」";
+        } },
       { label:"守关不动，待功成再出", k:"gain",
         eff:function(){ P.gain+=2; P.flags._abandonAhe=1; P.exp+=Engine.rint(2500,3500); },
         /* ★ 2026-10-30 上午：res 改为函数，三处按 c2 分支动态化。
@@ -3344,7 +3385,13 @@ const STORY_NODES = {
     opts:[
       { label:"封印飞升，回身补界", k:"heart",
         eff:function(){ P.heart+=2; P.flags._sealAscend=1; P.exp+=Engine.rint(800,1200); P.life=Math.min(P.lifeMax,P.life+200); },
-        res:"你回过身，一步一步走向那道正在撕裂的界壁。<br><br>飞升之机在你背后轰然合拢，那一线天光彻底熄灭——你听见了，却一步也没有回头。<br><br>你以大乘圆满之身横在界壁之前，抬手封住那道裂口。天外邪魔撞上来，撞得你五脏移位；你咬紧牙关，将它们一只只按回虚空深处。这一战你打了整整三年，打得境界倒退、寿元大损，终于把那个口子堵死。<br><br>等你再抬头时，天已重回澄澈。那一国凡人在城中立起了你的像，逢年过节，烟火不绝。他们不知道你是谁，只知道很多很多年前，曾有一位仙人替他们挡住了天。<br><br>你独自坐在云端，望着人间灯火。你忽然想起许多年前，那道门影对你说过的话——「<b>那么，你便自己凿一条路罢</b>」。<br><br>你笑了。当年你不肯献瓶献人，自己凿了一条路；今日你不肯弃世飞升，那就再凿一条。<br><br>此后的岁月里，你以这方天地的万家烟火为薪、以众生念力为引，硬是在旧门之外，重新寻出一道只属于你的飞升之径。这条路比别人慢，比别人险，可你走得安稳——因为你身后，始终有灯火。" },
+        /* ★ 2026-11-21 晚间：res 改为函数。“那道门影对你说过的话——「那么，你便自己凿一条路罢」”与“当年你不肯献瓶献人”只在 r4 拒天命（_refuse）成立；舍瓶求道（_sacrifice=1）的玩家当年献过瓶，
+         *   改作欠瓶子一笔；其余（含老档）走原文。其余段落逐字不变。 */
+        res:function(){
+          const f=P.flags;
+          if(f._sacrifice) return "你回过身，一步一步走向那道正在撕裂的界壁。<br><br>飞升之机在你背后轰然合拢，那一线天光彻底熄灭——你听见了，却一步也没有回头。<br><br>你以大乘圆满之身横在界壁之前，抬手封住那道裂口。天外邪魔撞上来，撞得你五脏移位；你咬紧牙关，将它们一只只按回虚空深处。这一战你打了整整三年，打得境界倒退、寿元大损，终于把那个口子堵死。<br><br>等你再抬头时，天已重回澄澈。那一国凡人在城中立起了你的像，逢年过节，烟火不绝。他们不知道你是谁，只知道很多很多年前，曾有一位仙人替他们挡住了天。<br><br>你独自坐在云端，望着人间灯火。你忽然想起许多年前，那道门影在你面前洞开的样子——那一年你把瓶子放在了门前，它却自己回来了；你欠下了一笔，至今未还。<br><br>你笑了。当年你献过瓶，也欠过瓶；今日你不肯弃世飞升，那就为这一界，凿一条路出来。<br><br>此后的岁月里，你以这方天地的万家烟火为薪、以众生念力为引，硬是在旧门之外，重新寻出一道只属于你的飞升之径。这条路比别人慢，比别人险，可你走得安稳——因为你身后，始终有灯火。";
+          return "你回过身，一步一步走向那道正在撕裂的界壁。<br><br>飞升之机在你背后轰然合拢，那一线天光彻底熄灭——你听见了，却一步也没有回头。<br><br>你以大乘圆满之身横在界壁之前，抬手封住那道裂口。天外邪魔撞上来，撞得你五脏移位；你咬紧牙关，将它们一只只按回虚空深处。这一战你打了整整三年，打得境界倒退、寿元大损，终于把那个口子堵死。<br><br>等你再抬头时，天已重回澄澈。那一国凡人在城中立起了你的像，逢年过节，烟火不绝。他们不知道你是谁，只知道很多很多年前，曾有一位仙人替他们挡住了天。<br><br>你独自坐在云端，望着人间灯火。你忽然想起许多年前，那道门影对你说过的话——「<b>那么，你便自己凿一条路罢</b>」。<br><br>你笑了。当年你不肯献瓶献人，自己凿了一条路；今日你不肯弃世飞升，那就再凿一条。<br><br>此后的岁月里，你以这方天地的万家烟火为薪、以众生念力为引，硬是在旧门之外，重新寻出一道只属于你的飞升之径。这条路比别人慢，比别人险，可你走得安稳——因为你身后，始终有灯火。";
+        } },
       { label:"弃世渡劫，一步登仙", k:"gain",
         eff:function(){ P.gain+=2; P.flags._abandonRealm=1; P.exp+=Engine.rint(3000,4500); },
         res:"你在界壁前只停了须臾。<br><br>须臾之后，你转身，一步踏入那线天光。<br><br>飞升之劫降下的一刻，你听见身后传来一声极轻微的碎裂——不是界壁，是那方天地。你没有回头。你知道，回头就再也走不了了。<br><br>雷劫一层一层劈落，你以毕生修为硬抗，九死一生，终于踏碎最后一道天堑。天门在你面前敞开，无边无际的清光自上界倾泻而下，照得你通体透亮。你成了万古以来，从这一界走出去的第一个人。<br><br>上界的风很大，也很冷。你站在那里回头看，来路早已看不见了——那方天地、那一城灯火、那个念着你名字的人，都小得连一点痕迹都不剩。<br><br>你伸手按了按胸口。玄玉瓶安安静静，温润如初，却再没有一丝声息。<br><br>后来你在上界活了很久很久，久到能在识海里重新掂出「值不值」这三个字的分量。有人问你悔不悔，你说不悔。可你从此再没有主动提起过人间——不是不想，是怕一开口，就再也没法装作不在乎。" },
@@ -3391,12 +3438,20 @@ function storyNodeMaybe(){
       "<span class='so-label'>"+o.label+"</span>"+
       "<span class='so-hint'>"+(o.k==='heart'?"偏向【道心】":"偏向【功利】")+(o.need>0?" · 需灵石×"+o.need+(afford?"":"（不足）"):"")+"</span></button>";
   });
+  /* ★ 2026-11-21 晚间：全选项皆因资粮不足被置灰时（首世 c3 双 60 灵石可达：c1 功利 + c2 道心后仅剩 20 石，
+   *   c1 道心下限 + c2 道心亦可卡在 50 石），弹窗无关闭按钮会成死局（只能刷新，且 c3 此后按 key 口径永久错过）。
+   *   此时补一个出口，只关弹窗、不标记 _sn_；其余情形仍强制二选一（noClose 不变）。
+   *   c3 错过后的补弹方案（改 key 口径 + step72 口径更新）未做，留待用户拍板。 */
+  const allBlocked = node.opts.length>0 && node.opts.every(function(o){ return o.need>0 && (P.stone||0)<o.need; });
+  if(allBlocked) html+="<div class='row'><button class='btn' onclick='closeModal()'>囊中羞涩，先行离开</button></div>";
   html+="</div>";
   showModal(html,true);
   return true;
 }
 /* 执行选择 */
 function storyChoose(i){
+  // ★ 2026-11-27 下午（step116，用户拍板 A）：死后/终局直调不执行抉择（UI 弹窗只在存活时可达）
+  if(!P || P.ended || !P.alive) return;
   const k=_storyNode, node=k?STORY_NODES[k]:null;
   if(!node) { closeModal(); return; }
   const o=node.opts[i];
@@ -3455,6 +3510,8 @@ function heartLine(){
  * chained >3：心魔业障（2.0x），胜→带罪成仙，败→兵解转世（保 REBIRTH 进下一世）
  * 独立函数，endGame 仅在开头拦截一次（_ascendBattleDone 防递归）。 */
 function ascendTribulation(chainedN){
+  // ★ 2026-11-27 下午（step116，用户拍板 A）：与 UI 同口径——endGame 仅在未终局且存活时才拦截进劫，死后/终局直调不开战
+  if(!P || P.ended || !P.alive) return;
   const isHeavy=chainedN>3;
   const title=isHeavy?"万劫雷狱 · 心魔业障":"业雷劫";
   const mult=isHeavy?2.0:1.2;
@@ -5948,6 +6005,8 @@ function showRewardedAd(rewardId, onDone){
 function grantReward(rewardId){
   if(_adGrantArmed!==rewardId){ console.warn('[广告] 未经 showRewardedAd 调用 grantReward，已拒收：', rewardId); return; }
   _adGrantArmed=null;
+  // ★ 2026-11-25 上午：死后不发广告奖励（与 2026-11-09 丹方口径一致；武装已消耗，不可重放）
+  if(!P || P.ended || !P.alive) return;
   switch(rewardId){
     case 'extra_bottle': {            // 额外催熟一次
       const y=Engine.rint(P.bottle.level, P.bottle.level*4);
@@ -6097,6 +6156,8 @@ function questMenu(){
   showModal(html);
 }
 function claimDaily(id){
+  // ★ 2026-11-27 下午（step116，用户拍板 A）：死后福利口补守卫，与洞府十三口同口径
+  if(!P || P.ended || !P.alive) return;
   questEnsure();
   const q=DAILY_QUESTS.find(x=>x.id===id);
   if(!q || !questDone(q) || questClaimed(q)) return;
@@ -6155,6 +6216,8 @@ function signMenu(){
 }
 
 function doSign(){
+  // ★ 2026-11-27 下午（step116，用户拍板 A）：死后福利口补守卫
+  if(!P || P.ended || !P.alive) return;
   const today=todayStr();
   if(P.lastSign===today){ closeModal(); return; }
   P.lastSign=today; P.signDays=(P.signDays||0)+1;
@@ -6201,6 +6264,8 @@ function blessingMarkClaimed(){
   try{ localStorage.setItem(BLESSING_DAILY_KEY, JSON.stringify({date:todayStr()})); }catch(e){}
 }
 function blessingWin(){
+  // ★ 2026-11-27 下午（step116，用户拍板 A）：死后福利口补守卫
+  if(!P || P.ended || !P.alive) return;
   if(blessingClaimedToday()){ toast("今日已领取，明日再来", 2400); welfareMenu(); return; }
   blessingMarkClaimed();
   if((P.blessing||0)<=0){
@@ -6232,6 +6297,8 @@ function welfareMenu(){
 }
 
 function starterPack(){
+  // ★ 2026-11-27 下午（step116，用户拍板 A）：死后福利口补守卫
+  if(!P || P.ended || !P.alive) return;
   if(P.flags.starter){ closeModal(); return; }
   P.flags.starter=1;
   P.stone+=888; P.exp+=666;
