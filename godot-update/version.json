@@ -1,14 +1,14 @@
 {
-  "version": 8,
-  "size": 22080000,
-  "sha256": "8ef6d5c24f8554688fd62a7cba4e39680e760fe4d3a15b6cbc44d538d1710735",
-  "notes": "桥头空气墙与穿模修复：桥面带对齐真实桥面、桥头宽漏斗、撤酒坛堆石灯前景片、桥栏只留底座条",
-  "published_at": "2026-12-17T13:09:32.939357+00:00",
+  "version": 9,
+  "size": 22094960,
+  "sha256": "322b2bde924abad60da0dbcd114bcd8298d2d7698d3333fc1b93ca353da80aa0",
+  "notes": "第一章江湖开局：柴房冷开局摸瓶母偿、临溪镇江湖立人物、楚长缨桥边、望云山道护狐战",
+  "published_at": "2026-12-17T16:57:13.269713+00:00",
   "delta": {
-    "from_version": 7,
-    "from_sha256": "1665aaadc2e96beb4346eb1480ee1d736fedfde2ee9d6c544de112814d40c80f",
-    "file": "patch_v7_v8.xdelta",
-    "size": 387704,
-    "sha256": "d1130d4f22eb55844a74a4eb244d954f2c6033d398a88488699c4d52118d629c"
+    "from_version": 8,
+    "from_sha256": "8ef6d5c24f8554688fd62a7cba4e39680e760fe4d3a15b6cbc44d538d1710735",
+    "file": "patch_v8_v9.xdelta",
+    "size": 411654,
+    "sha256": "f7ebc4ad99f3a9de0364abc74897372f2ee2f890eed3b331e782c0c9fe2b50f2"
   }
 }
