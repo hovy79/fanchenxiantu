@@ -1,14 +1,14 @@
 {
   "version": 3,
-  "size": 22057984,
-  "sha256": "f74cde1db1e53dcea0039a77598a51b30bb388ec8f40c428bb5a9648dd049686",
+  "size": 22058032,
+  "sha256": "4d7ff98ed0bf2304cb6d41e8c8f0b4a0377d650b1503bfd452a91db4423c24be",
   "notes": "增量更新上线（只下变化部分）；修复左上幌子残字「肆」与场景重叠",
-  "published_at": "2026-12-17T11:27:01.137834+00:00",
+  "published_at": "2026-12-17T11:29:18.566906+00:00",
   "delta": {
     "from_version": 2,
     "from_sha256": "1564440130e49d5c2eb64a3220ff514b6534b0119d7c13bd0130751104a8d868",
     "file": "patch_v2_v3.xdelta",
-    "size": 363101,
-    "sha256": "e22a480d4a18defb2d4c4d43bd5079e89b4debada7fe1baf3af9aeae1317c85c"
+    "size": 346175,
+    "sha256": "221d3fe1a5703886cdb9e3694dcd8fa15644f726c7df83876347ef656bca5146"
   }
 }
