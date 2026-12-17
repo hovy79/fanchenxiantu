@@ -1,14 +1,14 @@
 {
-  "version": 3,
-  "size": 22058032,
-  "sha256": "4d7ff98ed0bf2304cb6d41e8c8f0b4a0377d650b1503bfd452a91db4423c24be",
-  "notes": "增量更新上线（只下变化部分）；修复左上幌子残字「肆」与场景重叠",
-  "published_at": "2026-12-17T11:29:18.566906+00:00",
+  "version": 4,
+  "size": 22058208,
+  "sha256": "147b72e8a6f598f9e8994d0a39cee425d8c47b39443be0c37e8e85c4d4c80bc6",
+  "notes": "启动器校验修复：覆盖新包后自动纠正本地旧包，不再进旧版",
+  "published_at": "2026-12-17T11:50:20.052509+00:00",
   "delta": {
-    "from_version": 2,
-    "from_sha256": "1564440130e49d5c2eb64a3220ff514b6534b0119d7c13bd0130751104a8d868",
-    "file": "patch_v2_v3.xdelta",
-    "size": 346175,
-    "sha256": "221d3fe1a5703886cdb9e3694dcd8fa15644f726c7df83876347ef656bca5146"
+    "from_version": 3,
+    "from_sha256": "4d7ff98ed0bf2304cb6d41e8c8f0b4a0377d650b1503bfd452a91db4423c24be",
+    "file": "patch_v3_v4.xdelta",
+    "size": 373996,
+    "sha256": "dfd39f9bb932b1857b443d68e167d70bbd06d77c29c1a22ca0ba9246347f2759"
   }
 }
