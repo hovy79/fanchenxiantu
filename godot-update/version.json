@@ -1,14 +1,14 @@
 {
-  "version": 6,
-  "size": 22065760,
-  "sha256": "b0ee687dd450718809798e9f2962f7b4ade285814129257b33f7612863dc8d1d",
-  "notes": "前景遮挡穿模修复：桥栏分段锚点、酒坛堆占地阻挡、旁站不盖人",
-  "published_at": "2026-12-17T12:24:12.374821+00:00",
+  "version": 7,
+  "size": 22078304,
+  "sha256": "1665aaadc2e96beb4346eb1480ee1d736fedfde2ee9d6c544de112814d40c80f",
+  "notes": "全图巡检修复：桥面连通/堵桥/引道空气墙/栏杆遮挡",
+  "published_at": "2026-12-17T12:43:20.791438+00:00",
   "delta": {
-    "from_version": 5,
-    "from_sha256": "a9d2a57fbdb708528995d70fd42868e6d47995d4023ff0b6729d23035c75e134",
-    "file": "patch_v5_v6.xdelta",
-    "size": 417367,
-    "sha256": "180161c26ab014d9bdaa52281b01eff04fedbc2de555964100b1c5c77be7ec92"
+    "from_version": 6,
+    "from_sha256": "b0ee687dd450718809798e9f2962f7b4ade285814129257b33f7612863dc8d1d",
+    "file": "patch_v6_v7.xdelta",
+    "size": 424828,
+    "sha256": "f14cc20f8d32a5cb1980b3a51e44f72c52993948f446cb058c377c01605fb850"
   }
 }
