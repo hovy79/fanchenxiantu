@@ -1,14 +1,14 @@
 {
-  "version": 7,
-  "size": 22078304,
-  "sha256": "1665aaadc2e96beb4346eb1480ee1d736fedfde2ee9d6c544de112814d40c80f",
-  "notes": "全图巡检修复：桥面连通/堵桥/引道空气墙/栏杆遮挡",
-  "published_at": "2026-12-17T12:43:20.791438+00:00",
+  "version": 8,
+  "size": 22080000,
+  "sha256": "8ef6d5c24f8554688fd62a7cba4e39680e760fe4d3a15b6cbc44d538d1710735",
+  "notes": "桥头空气墙与穿模修复：桥面带对齐真实桥面、桥头宽漏斗、撤酒坛堆石灯前景片、桥栏只留底座条",
+  "published_at": "2026-12-17T13:09:32.939357+00:00",
   "delta": {
-    "from_version": 6,
-    "from_sha256": "b0ee687dd450718809798e9f2962f7b4ade285814129257b33f7612863dc8d1d",
-    "file": "patch_v6_v7.xdelta",
-    "size": 424828,
-    "sha256": "f14cc20f8d32a5cb1980b3a51e44f72c52993948f446cb058c377c01605fb850"
+    "from_version": 7,
+    "from_sha256": "1665aaadc2e96beb4346eb1480ee1d736fedfde2ee9d6c544de112814d40c80f",
+    "file": "patch_v7_v8.xdelta",
+    "size": 387704,
+    "sha256": "d1130d4f22eb55844a74a4eb244d954f2c6033d398a88488699c4d52118d629c"
   }
 }
