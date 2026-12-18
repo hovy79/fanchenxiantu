@@ -1,14 +1,14 @@
 {
-  "version": 9,
-  "size": 22094960,
-  "sha256": "322b2bde924abad60da0dbcd114bcd8298d2d7698d3333fc1b93ca353da80aa0",
-  "notes": "第一章江湖开局：柴房冷开局摸瓶母偿、临溪镇江湖立人物、楚长缨桥边、望云山道护狐战",
-  "published_at": "2026-12-17T16:57:13.269713+00:00",
+  "version": 10,
+  "size": 23545088,
+  "sha256": "22382e44debe1cde5d27f51ca893965848ad354055ec8d172666c781588a0995",
+  "notes": "开头打磨（目标牌+软门控+束脩剑馆小戏+技能江湖化）+后山可达（望云山道切后山、护狐战接线、出口回镇）",
+  "published_at": "2026-12-18T05:57:42.208186+00:00",
   "delta": {
-    "from_version": 8,
-    "from_sha256": "8ef6d5c24f8554688fd62a7cba4e39680e760fe4d3a15b6cbc44d538d1710735",
-    "file": "patch_v8_v9.xdelta",
-    "size": 411654,
-    "sha256": "f7ebc4ad99f3a9de0364abc74897372f2ee2f890eed3b331e782c0c9fe2b50f2"
+    "from_version": 9,
+    "from_sha256": "322b2bde924abad60da0dbcd114bcd8298d2d7698d3333fc1b93ca353da80aa0",
+    "file": "patch_v9_v10.xdelta",
+    "size": 1866913,
+    "sha256": "749b3b3613f13d03b987f6210d4595402e2f204e83cb726ca2ef93b20f750d67"
   }
 }
